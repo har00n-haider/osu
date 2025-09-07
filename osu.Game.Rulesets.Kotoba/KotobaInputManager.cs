@@ -17,6 +17,7 @@ namespace osu.Game.Rulesets.Kotoba
 
     }
 
+    // TODO: Split out the choices from the inputs if there is enough of a distinction?
     public enum KotobaAction
     {
         [Description("SwipeRight")]
@@ -24,6 +25,8 @@ namespace osu.Game.Rulesets.Kotoba
 
         [Description("SwipeLeft")]
         SwipeLeft,
-    }
 
+        [Description("Invalid")]
+        Invalid,
+    }
 }

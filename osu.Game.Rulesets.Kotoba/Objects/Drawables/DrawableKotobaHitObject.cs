@@ -12,16 +12,24 @@ using osu.Game.Rulesets.Objects.Drawables;
 using osuTK;
 using osuTK.Graphics;
 using osu.Game.Graphics.Sprites;
+using osu.Framework.Input.Events;
+using osu.Framework.Logging;
+using osu.Framework.Input.Bindings;
+using osu.Framework.Input.States;
+
+
 
 
 namespace osu.Game.Rulesets.Kotoba.Objects.Drawables
 {
-    public partial class DrawableKotobaHitObject : DrawableHitObject<KotobaReadingHitObject>
+    public partial class DrawableKotobaHitObject : DrawableHitObject<KotobaReadingHitObject>, IKeyBindingHandler<KotobaAction>
     {
         private const double time_preempt = 600;
         private const double time_fadein = 400;
 
         private KotobaReadingHitObject hitObject;
+
+        private KeyBindingPressEvent<KotobaAction> lastPressedEvent;
 
         public override bool HandlePositionalInput => true;
 
@@ -33,6 +41,7 @@ namespace osu.Game.Rulesets.Kotoba.Objects.Drawables
             Origin = Anchor.Centre;
             Position = hitObject.Position;
             this.hitObject = hitObject;
+            lastPressedEvent = new KeyBindingPressEvent<KotobaAction>(new InputState(), KotobaAction.Invalid);
         }
 
         [BackgroundDependencyLoader]
@@ -82,31 +91,18 @@ namespace osu.Game.Rulesets.Kotoba.Objects.Drawables
 
         protected override void CheckForResult(bool userTriggered, double timeOffset)
         {
-            // old rules
-            // if (timeOffset >= 0)
-            // {
-            //     if (IsHovered)
-            //         ApplyMaxResult();
-            //     else
-            //         ApplyMinResult();
-            // }
-
-            // Check swipe direction and timing
-            // TODO: implement actual timing detection. Use timing windows
-            bool timingIsCorrect = true;
-
-            if (timingIsCorrect)
+            if (timeOffset >= 0)
             {
-                bool correctDirection = true;
+                Logger.Log($" Time: {Time.Current / 1000.0:F3}s - Checking result, correct direction {hitObject.CorrectDirection} and last pressed action {lastPressedEvent.Action}");
 
-                if (correctDirection)
+                if (lastPressedEvent.Action == hitObject.CorrectDirection)
                     ApplyMaxResult();
                 else
                     ApplyMinResult();
-            }
-            else
-                ApplyResult(Scoring.HitResult.Miss);
 
+                // reset the cached input
+                lastPressedEvent = new KeyBindingPressEvent<KotobaAction>(new InputState(), KotobaAction.Invalid);
+            }
         }
 
         protected override double InitialLifetimeOffset => time_preempt;
@@ -129,6 +125,35 @@ namespace osu.Game.Rulesets.Kotoba.Objects.Drawables
                     this.FadeColour(Color4.Red.Opacity(0.5f), duration / 2, Easing.OutQuint).Then().FadeOut(duration / 2, Easing.InQuint).Expire();
                     break;
             }
+        }
+
+        public bool OnPressed(KeyBindingPressEvent<KotobaAction> e)
+        {
+            Logger.Log($" Time: {Time.Current / 1000.0:F3}s - Input pressed: {e.Action}");
+
+            lastPressedEvent = e;
+            return true;
+
+            // switch (e.Action)
+            // {
+            //     case KotobaAction.SwipeLeft:
+
+            //         Vector2 x = e.MousePosition;
+
+            //         Logger.Log($"SwipeLeft triggered for character: {HitObject.CenterCharacter} at position {x.X}, {x.Y}");
+            //         return true;
+
+            //     case KotobaAction.SwipeRight:
+            //         Logger.Log($"SwipeRight triggered for character: {HitObject.CenterCharacter}");
+            //         return true;
+            // }
+
+            // return true;
+        }
+
+        public void OnReleased(KeyBindingReleaseEvent<KotobaAction> e)
+        {
+
         }
     }
 }

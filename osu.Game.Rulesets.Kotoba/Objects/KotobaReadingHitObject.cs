@@ -11,10 +11,11 @@ namespace osu.Game.Rulesets.Kotoba.Objects
     public class KotobaReadingHitObject : HitObject, IHasPosition
     {
 
+
         public string CenterCharacter { get; set; } = "あ";
         public string LeftChoice { get; set; } = "a";
         public string RightChoice { get; set; } = "ta";
-        public bool IsLeftCorrect { get; set; }
+        public KotobaAction CorrectDirection { get; set; } = KotobaAction.SwipeLeft;
 
         public override Judgement CreateJudgement() => new Judgement();
 

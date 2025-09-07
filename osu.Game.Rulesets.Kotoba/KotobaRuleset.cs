@@ -48,8 +48,13 @@ namespace osu.Game.Rulesets.Kotoba
 
         public override IEnumerable<KeyBinding> GetDefaultKeyBindings(int variant = 0) => new[]
         {
-            new KeyBinding(InputKey.Z, KotobaAction.SwipeLeft),
-            new KeyBinding(InputKey.X, KotobaAction.SwipeRight),
+
+            // Seems DVORAK layout might be screwing with these:
+            // new KeyBinding(InputKey.O, KotobaAction.SwipeLeft),
+            // new KeyBinding(InputKey.U, KotobaAction.SwipeRight),
+            new KeyBinding(InputKey.Z, KotobaAction.SwipeRight),
+            new KeyBinding(InputKey.X, KotobaAction.SwipeLeft),
+
             new KeyBinding(InputKey.Left, KotobaAction.SwipeLeft),
             new KeyBinding(InputKey.Right, KotobaAction.SwipeRight),
         };
