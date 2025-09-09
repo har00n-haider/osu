@@ -16,8 +16,11 @@ using osu.Framework.Input.Events;
 using osu.Framework.Logging;
 using osu.Framework.Input.Bindings;
 using osu.Framework.Input.States;
-
-
+using osu.Game.Skinning;
+using osu.Game.Rulesets.Osu;
+using osu.Game.Rulesets.Osu.Skinning.Default;
+using System;
+using osu.Game.Rulesets.Kotoba.UI;
 
 
 namespace osu.Game.Rulesets.Kotoba.Objects.Drawables
@@ -33,6 +36,30 @@ namespace osu.Game.Rulesets.Kotoba.Objects.Drawables
 
         public override bool HandlePositionalInput => true;
 
+        public SkinnableDrawable ApproachCircle { get; private set; } = null!;
+
+        public SkinnableDrawable CirclePiece { get; private set; } = null!;
+
+        public override double LifetimeStart
+        {
+            get => base.LifetimeStart;
+            set
+            {
+                base.LifetimeStart = value;
+                ApproachCircle.LifetimeStart = value;
+            }
+        }
+
+        public override double LifetimeEnd
+        {
+            get => base.LifetimeEnd;
+            set
+            {
+                base.LifetimeEnd = value;
+                ApproachCircle.LifetimeEnd = value;
+            }
+        }
+
         public DrawableKotobaHitObject(KotobaReadingHitObject hitObject)
             : base(hitObject)
         {
@@ -47,11 +74,13 @@ namespace osu.Game.Rulesets.Kotoba.Objects.Drawables
         [BackgroundDependencyLoader]
         private void load(TextureStore textures)
         {
-            AddInternal(new Sprite
+            CirclePiece = new SkinnableDrawable(new OsuSkinComponentLookup(OsuSkinComponents.HitCircle), _ => new KotobaCirclePiece())
             {
-                RelativeSizeAxes = Axes.Both,
-                Texture = textures.Get("coin"),
-            });
+                Anchor = Anchor.Centre,
+                Origin = Anchor.Centre,
+            };
+
+            AddInternal(CirclePiece);
 
             // center character
             AddInternal(new OsuSpriteText
@@ -81,6 +110,18 @@ namespace osu.Game.Rulesets.Kotoba.Objects.Drawables
                 X = 45, // Offset from the center
                 Font = FontUsage.Default.With(size: 20),
             });
+
+            // Add the approach circle
+            ApproachCircle = new SkinnableDrawable(new OsuSkinComponentLookup(OsuSkinComponents.ApproachCircle), _ => new DefaultApproachCircle())
+            {
+                Anchor = Anchor.Centre,
+                Origin = Anchor.Centre,
+                RelativeSizeAxes = Axes.Both,
+                Alpha = 0,
+                Scale = new Vector2(4),
+            };
+
+            AddInternal(ApproachCircle);
         }
 
 
@@ -93,7 +134,7 @@ namespace osu.Game.Rulesets.Kotoba.Objects.Drawables
         {
             if (timeOffset >= 0)
             {
-                Logger.Log($" Time: {Time.Current / 1000.0:F3}s - Checking result, correct direction {hitObject.CorrectDirection} and last pressed action {lastPressedEvent.Action}");
+                Logger.Log($" Time: {Time.Current / 1000.0:F3}s - Checking result, correct direction {hitObject.CorrectDirection} and last pressed action {lastPressedEvent.Action}", LoggingTarget.Runtime, LogLevel.Debug);
 
                 if (lastPressedEvent.Action == hitObject.CorrectDirection)
                     ApplyMaxResult();
@@ -107,7 +148,23 @@ namespace osu.Game.Rulesets.Kotoba.Objects.Drawables
 
         protected override double InitialLifetimeOffset => time_preempt;
 
-        protected override void UpdateInitialTransforms() => this.FadeInFromZero(time_fadein);
+        protected override void UpdateInitialTransforms()
+        {
+            base.UpdateInitialTransforms();
+
+            CirclePiece.FadeInFromZero(time_fadein);
+
+            ApproachCircle.FadeTo(0.9f, Math.Min(time_fadein * 2, time_preempt));
+            ApproachCircle.ScaleTo(1f, time_preempt);
+            ApproachCircle.Expire(true);
+        }
+
+        protected override void UpdateStartTimeStateTransforms()
+        {
+            base.UpdateStartTimeStateTransforms();
+
+            ApproachCircle.FadeOut(50);
+        }
 
         protected override void UpdateHitStateTransforms(ArmedState state)
         {
@@ -124,6 +181,10 @@ namespace osu.Game.Rulesets.Kotoba.Objects.Drawables
                     this.MoveToOffset(new Vector2(0, 10), duration, Easing.In);
                     this.FadeColour(Color4.Red.Opacity(0.5f), duration / 2, Easing.OutQuint).Then().FadeOut(duration / 2, Easing.InQuint).Expire();
                     break;
+                default:
+                    ApproachCircle.FadeOut();
+                    break;
+
             }
         }
 
@@ -133,27 +194,10 @@ namespace osu.Game.Rulesets.Kotoba.Objects.Drawables
 
             lastPressedEvent = e;
             return true;
-
-            // switch (e.Action)
-            // {
-            //     case KotobaAction.SwipeLeft:
-
-            //         Vector2 x = e.MousePosition;
-
-            //         Logger.Log($"SwipeLeft triggered for character: {HitObject.CenterCharacter} at position {x.X}, {x.Y}");
-            //         return true;
-
-            //     case KotobaAction.SwipeRight:
-            //         Logger.Log($"SwipeRight triggered for character: {HitObject.CenterCharacter}");
-            //         return true;
-            // }
-
-            // return true;
         }
 
         public void OnReleased(KeyBindingReleaseEvent<KotobaAction> e)
         {
-
         }
     }
 }

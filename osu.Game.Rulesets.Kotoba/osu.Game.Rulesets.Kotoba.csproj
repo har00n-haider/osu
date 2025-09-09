@@ -7,6 +7,7 @@
     <RootNamespace>osu.Game.Rulesets.Kotoba</RootNamespace>
   </PropertyGroup>
 <ItemGroup Label="Project References">
+    <ProjectReference Include="..\osu.Game.Rulesets.Osu\osu.Game.Rulesets.Osu.csproj" />
     <ProjectReference Include="..\osu.Game\osu.Game.csproj" />
 </ItemGroup>
 </Project>
