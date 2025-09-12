@@ -7,11 +7,21 @@ using osu.Game.Rulesets.Objects.Types;
 using osuTK;
 using osu.Game.Rulesets.Osu.Scoring;
 using osu.Game.Rulesets.Scoring;
+using osu.Framework.Bindables;
+using osu.Game.Beatmaps.ControlPoints;
+using osu.Game.Beatmaps;
+
 
 namespace osu.Game.Rulesets.Kotoba.Objects
 {
     public class KotobaReadingHitObject : HitObject, IHasPosition
     {
+
+        // 1. Add a bindable for the character
+        public Bindable<string> CharacterBindable { get; } = new Bindable<string>(string.Empty);
+
+        // 2. Expose a read-only property for convenience
+        public string Character => CharacterBindable.Value;
         protected override HitWindows CreateHitWindows() => new OsuHitWindows();
 
         public string CenterCharacter { get; set; } = "あ";

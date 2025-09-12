@@ -12,6 +12,8 @@ using osu.Game.Rulesets.Kotoba.Beatmaps;
 using osu.Game.Rulesets.Kotoba.Mods;
 using osu.Game.Rulesets.Kotoba.UI;
 using osu.Game.Rulesets.UI;
+using osu.Game.Rulesets.Edit;
+using osu.Game.Rulesets.Kotoba.Edit;
 
 namespace osu.Game.Rulesets.Kotoba
 {
@@ -58,6 +60,9 @@ namespace osu.Game.Rulesets.Kotoba
             new KeyBinding(InputKey.Left, KotobaAction.SwipeLeft),
             new KeyBinding(InputKey.Right, KotobaAction.SwipeRight),
         };
+
+        public override HitObjectComposer CreateHitObjectComposer() => new KotobaReadingObjectComposer(this);
+
 
         public override Drawable CreateIcon() => new KotobaRulesetIcon(this);
 
