@@ -21,6 +21,9 @@ using osu.Game.Rulesets.Osu;
 using osu.Game.Rulesets.Osu.Skinning.Default;
 using System;
 using osu.Game.Rulesets.Kotoba.UI;
+using System.Diagnostics;
+using osu.Game.Rulesets.Scoring;
+
 
 
 namespace osu.Game.Rulesets.Kotoba.Objects.Drawables
@@ -30,6 +33,7 @@ namespace osu.Game.Rulesets.Kotoba.Objects.Drawables
         private const double time_preempt = 600;
         private const double time_fadein = 400;
 
+        // TODO: refactor, delete this in  favour of the HitObject that appears to be cached already
         private KotobaReadingHitObject hitObject;
 
         private KeyBindingPressEvent<KotobaAction> lastPressedEvent;
@@ -132,17 +136,35 @@ namespace osu.Game.Rulesets.Kotoba.Objects.Drawables
 
         protected override void CheckForResult(bool userTriggered, double timeOffset)
         {
-            if (timeOffset >= 0)
+            Debug.Assert(HitObject.HitWindows != null);
+
+            if (!userTriggered)
             {
-                Logger.Log($" Time: {Time.Current / 1000.0:F3}s - Checking result, correct direction {hitObject.CorrectDirection} and last pressed action {lastPressedEvent.Action}", LoggingTarget.Runtime, LogLevel.Debug);
+                // Auto-fail if the hit window has passed
+                if (!HitObject.HitWindows.CanBeHit(timeOffset))
+                {
+                    ApplyResult(HitResult.Miss);
+                    Logger.Log($"Time: {Time.Current / 1000.0:F3}s - failed because no input was given within valid timing window", LoggingTarget.Runtime, LogLevel.Debug);
+                    lastPressedEvent = new KeyBindingPressEvent<KotobaAction>(new InputState(), KotobaAction.Invalid);
+                    return;
+                }
+            }
 
-                if (lastPressedEvent.Action == hitObject.CorrectDirection)
-                    ApplyMaxResult();
-                else
-                    ApplyMinResult();
+            // Do nothing if there was no valid result
+            HitResult result = HitObject.HitWindows.ResultFor(timeOffset);
 
-                // reset the cached input
-                lastPressedEvent = new KeyBindingPressEvent<KotobaAction>(new InputState(), KotobaAction.Invalid);
+            // once there has been a valid input for the character, make a decision about the timing
+            if (lastPressedEvent.Action != KotobaAction.Invalid && result != HitResult.None)
+            {
+                bool CorrectDirectionChosen = lastPressedEvent.Action == hitObject.CorrectDirection;
+                Logger.Log($"Time: {Time.Current / 1000.0:F3}s - Checking result at offset {timeOffset:F2}ms, result: {result}, direction correct: {CorrectDirectionChosen}", LoggingTarget.Runtime, LogLevel.Debug);
+                // take into account the correct direction
+                if (CorrectDirectionChosen)
+                {
+                    ApplyResult(result);
+                    // reset the cached input
+                    lastPressedEvent = new KeyBindingPressEvent<KotobaAction>(new InputState(), KotobaAction.Invalid);
+                }
             }
         }
 
@@ -190,10 +212,9 @@ namespace osu.Game.Rulesets.Kotoba.Objects.Drawables
 
         public bool OnPressed(KeyBindingPressEvent<KotobaAction> e)
         {
-            Logger.Log($" Time: {Time.Current / 1000.0:F3}s - Input pressed: {e.Action}");
-
+            Logger.Log($" Time: {Time.Current / 1000.0:F3}s - Input pressed: {e.Action}", LoggingTarget.Runtime, LogLevel.Debug);
             lastPressedEvent = e;
-            return true;
+            return false;
         }
 
         public void OnReleased(KeyBindingReleaseEvent<KotobaAction> e)

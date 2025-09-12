@@ -5,12 +5,14 @@ using osu.Game.Rulesets.Judgements;
 using osu.Game.Rulesets.Objects;
 using osu.Game.Rulesets.Objects.Types;
 using osuTK;
+using osu.Game.Rulesets.Osu.Scoring;
+using osu.Game.Rulesets.Scoring;
 
 namespace osu.Game.Rulesets.Kotoba.Objects
 {
     public class KotobaReadingHitObject : HitObject, IHasPosition
     {
-
+        protected override HitWindows CreateHitWindows() => new OsuHitWindows();
 
         public string CenterCharacter { get; set; } = "あ";
         public string LeftChoice { get; set; } = "a";

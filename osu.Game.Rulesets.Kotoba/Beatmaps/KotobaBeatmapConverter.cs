@@ -25,24 +25,14 @@ namespace osu.Game.Rulesets.Kotoba.Beatmaps
 
         public override bool CanConvert() => Beatmap.HitObjects.All(h => h is IHasPosition);
 
-        // protected override IEnumerable<KotobaReadingHitObject> ConvertHitObject(HitObject original, IBeatmap beatmap, CancellationToken cancellationToken)
-        // {
-        //     yield return new KotobaReadingHitObject
-        //     {
-        //         Samples = original.Samples,
-        //         StartTime = original.StartTime,
-        //         Position = (original as IHasPosition)?.Position ?? Vector2.Zero,
-        //     };
-        // }
-
         protected override IEnumerable<KotobaReadingHitObject> ConvertHitObject(HitObject original, IBeatmap beatmap, CancellationToken cancellationToken)
         {
-            // Skip if this hit would be too close to the last one
-            if (original.StartTime < lastHitTime + MINIMUM_SPACING_TIME)
-                yield break;
-
-            // Update the last hit time
-            lastHitTime = original.StartTime;
+            // TODO: delete this once we are able to author our own beatmaps
+            // // Skip if this hit would be too close to the last one
+            // if (original.StartTime < lastHitTime + MINIMUM_SPACING_TIME)
+            //     yield break;
+            // // Update the last hit time
+            // lastHitTime = original.StartTime;
 
             yield return new KotobaReadingHitObject
             {

@@ -8,6 +8,8 @@ using osuTK.Graphics;
 
 namespace osu.Game.Rulesets.Kotoba.UI
 {
+    // a copy of C:\Projects\LanguageRythmGame\osu\osu.Game.Rulesets.Osu\Skinning\Default\CirclePiece.cs
+    // mainly for the purposes of trying to line up an approach circle with this peice.
     public partial class KotobaCirclePiece : CompositeDrawable
     {
         private readonly CirclePiece circle;
